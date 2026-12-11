@@ -7,9 +7,10 @@ de Python** — roda nativo no Windows.
 
 ## 🔗 Baixar (link direto)
 
-**👉 [Baixar ASSISTENTE ESCAVADEIRA (.zip)](https://github.com/pauloandresouza888-pixel/Ficha-de-treino/releases/download/v1.0/Assistente-Escavadeira-Windows.zip)**
+**👉 [Baixar ASSISTENTE ESCAVADEIRA (.zip)](https://github.com/pauloandresouza888-pixel/Ficha-de-treino/raw/arena/713cf269-ficha-de-treino/assistente-escavadeira/Assistente-Escavadeira-Windows.zip)**
 
-> Alternativa: [página de downloads (Releases)](https://github.com/pauloandresouza888-pixel/Ficha-de-treino/releases)
+> Alternativas: [página de downloads (Releases)](https://github.com/pauloandresouza888-pixel/Ficha-de-treino/releases/tag/v1.0) ·
+> [ZIP de tudo (branch)](https://github.com/pauloandresouza888-pixel/Ficha-de-treino/archive/refs/heads/arena/713cf269-ficha-de-treino.zip)
 
 ## 🖱️ Instalar (2 cliques)
 
