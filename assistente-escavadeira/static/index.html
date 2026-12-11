@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Assistente Escavadeira — Roblox + Blender</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: #0f1115; color: #e8eaf0; min-height: 100vh; }
+  header { background: linear-gradient(135deg, #1a1d24, #232733); padding: 22px 28px; border-bottom: 3px solid #f5b301; }
+  header h1 { font-size: 26px; }
+  header h1 span { color: #f5b301; }
+  header p { color: #9aa3b2; margin-top: 4px; font-size: 14px; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 820px) { .wrap { grid-template-columns: 1fr; } }
+  .card { background: #171a21; border: 1px solid #262b38; border-radius: 14px; padding: 20px; }
+  .card h2 { font-size: 17px; margin-bottom: 14px; }
+  .status { display: flex; gap: 10px; flex-wrap: wrap; }
+  .pill { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; background: #10131a; border: 1px solid #2a3040; font-size: 13px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: #e5484d; }
+  .dot.on { background: #3dd68c; box-shadow: 0 0 8px #3dd68c; }
+  .btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  button { border: none; border-radius: 10px; padding: 13px 12px; font-size: 14px; font-weight: 600; cursor: pointer; transition: .15s; }
+  button:hover { transform: translateY(-1px); filter: brightness(1.1); }
+  button:active { transform: translateY(0); }
+  .b-yellow { background: #f5b301; color: #1a1a1a; }
+  .b-blue { background: #2f6fed; color: #fff; }
+  .b-green { background: #1f9d63; color: #fff; }
+  .b-dark { background: #262b38; color: #e8eaf0; }
+  .b-full { grid-column: 1 / -1; }
+  .chat { display: flex; gap: 8px; margin-top: 12px; }
+  .chat input { flex: 1; background: #10131a; border: 1px solid #2a3040; color: #fff; border-radius: 10px; padding: 12px; font-size: 14px; outline: none; }
+  .chat input:focus { border-color: #f5b301; }
+  #log { background: #0a0c10; border: 1px solid #262b38; border-radius: 10px; padding: 12px; height: 280px; overflow-y: auto; font-family: Consolas, monospace; font-size: 12.5px; line-height: 1.7; }
+  #log .t { color: #5b6474; }
+  #log .ok { color: #3dd68c; }
+  #log .cmd { color: #f5b301; }
+  #log .erro { color: #e5484d; }
+  .steps { font-size: 13.5px; line-height: 1.9; color: #c6ccd8; }
+  .steps b { color: #f5b301; }
+  .keys { display: inline-block; background: #262b38; border-radius: 5px; padding: 1px 7px; font-family: Consolas, monospace; font-size: 12px; }
+  .full { grid-column: 1 / -1; }
+  footer { text-align: center; color: #5b6474; font-size: 12px; padding: 18px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🚜 Assistente <span>Escavadeira</span></h1>
+  <p>Ele mexe no seu Roblox Studio e no Blender ao vivo — você só aperta o botão.</p>
+</header>
+
+<div class="wrap">
+  <div class="card">
+    <h2>📡 Conexões ao vivo</h2>
+    <div class="status">
+      <span class="pill"><span class="dot" id="dotRoblox"></span> Roblox Studio: <b id="txtRoblox">desconectado</b></span>
+      <span class="pill"><span class="dot" id="dotBlender"></span> Blender: <b id="txtBlender">desconectado</b></span>
+    </div>
+    <p style="margin-top:14px; font-size:13px; color:#9aa3b2; line-height:1.7;">
+      O <b>INSTALAR.bat</b> já instalou o plugin do <b>Roblox Studio</b> e o addon do
+      <b>Blender</b> pra você. É só abrir o Studio e clicar no botão
+      <b>ASSISTENTE</b> na barra de plugins. Detalhes no <b>README</b>.
+    </p>
+  </div>
+
+  <div class="card">
+    <h2>🎮 Criar jogo com 1 clique</h2>
+    <div class="btns">
+      <button class="b-yellow b-full" onclick="enviar('cria o jogo completo')">⭐ CRIAR JOGO COMPLETO (escavadeira + terra + caminhão)</button>
+      <button class="b-yellow" onclick="enviar('cria uma escavadeira amarela')">🚜 Escavadeira</button>
+      <button class="b-green" onclick="enviar('cria o terreno de terra')">⛰️ Terreno realista</button>
+      <button class="b-blue" onclick="enviar('cria o caminhao cacamba')">🚛 Caminhão caçamba</button>
+      <button class="b-dark" onclick="enviar('cria o modelo no blender')">🎨 Modelo no Blender</button>
+    </div>
+    <div class="chat">
+      <input id="input" placeholder='Ou escreva: "cria uma escavadeira azul"...' onkeydown="if(event.key==='Enter') enviarInput()">
+      <button class="b-yellow" onclick="enviarInput()">Enviar</button>
+    </div>
+  </div>
+
+  <div class="card full">
+    <h2>📺 O que o assistente está fazendo (ao vivo)</h2>
+    <div id="log"></div>
+  </div>
+
+  <div class="card">
+    <h2>🕹️ Como jogar (depois de criado)</h2>
+    <div class="steps">
+      <span class="keys">W A S D</span> mover / <span class="keys">A D</span> girar a escavadeira<br>
+      <span class="keys">Q</span> / <span class="keys">E</span> levantar / abaixar o braço<br>
+      <span class="keys">R</span> / <span class="keys">F</span> abrir / fechar a concha<br>
+      <span class="keys">Espaço</span> freio de mão<br>
+      Escave a terra, despeje no caminhão e ganhe dinheiro! 💰
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>✅ Checklist rápido</h2>
+    <div class="steps">
+      <b>1.</b> Abra o <b>Roblox Studio</b><br>
+      <b>2.</b> Clique no botão <b>ASSISTENTE</b> (barra de plugins)<br>
+      <b>3.</b> Volte aqui e clique em <b>CRIAR JOGO COMPLETO</b><br>
+      <b>4.</b> Aperte <b>Play ▶</b> no Studio e jogue!
+    </div>
+  </div>
+</div>
+
+<footer>Assistente Escavadeira • Roblox Studio + Blender • feito para você criar jogos sem programar</footer>
+
+<script>
+const logEl = document.getElementById('log');
+let ultimoLog = '';
+
+async function enviar(texto) {
+  addLog('Você: ' + texto, 'cmd');
+  try {
+    const r = await fetch('/api/comando', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({texto}) });
+    const d = await r.json();
+    if (d.ok) addLog('✔ Comando enviado! Olhe o Roblox Studio...', 'ok');
+    else addLog('Erro: ' + (d.erro||'desconhecido'), 'erro');
+  } catch(e) { addLog('Servidor não responde. Rode o INSTALAR.bat de novo!', 'erro'); }
+}
+function enviarInput() {
+  const v = document.getElementById('input').value.trim();
+  if (v) { enviar(v); document.getElementById('input').value = ''; }
+}
+function addLog(msg, tipo) {
+  const div = document.createElement('div');
+  div.innerHTML = '<span class="t">[' + new Date().toLocaleTimeString('pt-BR') + ']</span> <span class="' + tipo + '"></span>';
+  div.lastChild.textContent = msg;
+  logEl.appendChild(div);
+  logEl.scrollTop = logEl.scrollHeight;
+}
+async function atualizar() {
+  try {
+    const r = await fetch('/api/status');
+    const d = await r.json();
+    document.getElementById('dotRoblox').className = 'dot' + (d.roblox_online ? ' on' : '');
+    document.getElementById('txtRoblox').textContent = d.roblox_online ? 'conectado' : 'desconectado';
+    document.getElementById('dotBlender').className = 'dot' + (d.blender_online ? ' on' : '');
+    document.getElementById('txtBlender').textContent = d.blender_online ? 'conectado' : 'desconectado';
+    const novo = JSON.stringify(d.log);
+    if (novo !== ultimoLog) {
+      ultimoLog = novo;
+      logEl.innerHTML = '';
+      d.log.forEach(l => {
+        const div = document.createElement('div');
+        div.innerHTML = '<span class="t">[' + l.t + ']</span> <span class="' + l.tipo + '"></span>';
+        div.lastChild.textContent = l.msg;
+        logEl.appendChild(div);
+      });
+      logEl.scrollTop = logEl.scrollHeight;
+    }
+  } catch(e) {}
+}
+addLog('Assistente pronto! Siga o checklist e clique em CRIAR JOGO COMPLETO.', 'ok');
+setInterval(atualizar, 1500);
+atualizar();
+</script>
+</body>
+</html>
